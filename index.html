@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MindCare — Student Mental Wellness</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1:#4f46e5;
+      --bg2:#ec4899;
+      --card: rgba(255,255,255,0.08);
+      --glass: rgba(255,255,255,0.06);
+      --accent:#ffd27a;
+      --muted: rgba(255,255,255,0.85);
+      --success:#7af0e3;
+      --danger:#ff6b6b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:Poppins,system-ui,Segoe UI,Roboto,Arial; color:#fff;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      min-height:100vh;
+    }
+
+    /* container */
+    .wrap{max-width:1200px;margin:0 auto;padding:28px}
+
+    /* header / hero */
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:56px;height:56px;border-radius:12px;background:linear-gradient(90deg,#fff,#ffd27a);display:flex;align-items:center;justify-content:center;color:#231942;font-weight:800;font-size:1.35rem
+    }
+    .title { font-size:1.05rem; font-weight:700; letter-spacing:-0.2px }
+    .subtitle { font-size:0.85rem; opacity:0.95; color:rgba(255,255,255,0.95) }
+
+    /* hero big */
+    .hero{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:22px; align-items:start;
+    }
+    .hero-left{
+      padding:28px; background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border-radius:16px; box-shadow: 0 10px 40px rgba(0,0,0,0.18);
+      backdrop-filter: blur(6px);
+    }
+    .hero-left h1{margin:0;font-size:2rem}
+    .hero-left p{margin-top:8px; color:var(--muted)}
+    .hero-cta { display:flex; gap:12px; margin-top:18px; align-items:center }
+    .btn { padding:12px 18px; border-radius:12px; border:none; font-weight:700; cursor:pointer }
+    .btn-primary { background:linear-gradient(90deg,#fff2a8,#ff7bb0); color:#111 }
+    .btn-outline { background:transparent; border:1px solid rgba(255,255,255,0.12); color:#fff }
+
+    /* right column summary */
+    .hero-right{position:sticky; top:28px; align-self:start}
+    .card{background:var(--card); padding:16px; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,0.18)}
+    h3{margin:0 0 8px 0}
+    .muted { color: rgba(255,255,255,0.9); font-size:0.95rem }
+
+    /* features grid */
+    .features{display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:18px; margin-top:20px}
+
+    /* form */
+    label{display:block;font-size:0.85rem;margin-bottom:6px;color:rgba(255,255,255,0.95)}
+    input[type="text"], input[type="number"], input[type="email"], textarea, select{
+      width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.02); color:#fff; outline:none;
+    }
+    textarea{min-height:100px; resize:vertical}
+
+    /* quiz area */
+    .q-area{margin-top:18px}
+    .question{font-weight:700;font-size:1.05rem;margin-bottom:12px}
+    .options{display:flex;flex-direction:column;gap:10px}
+    .opt{padding:12px;border-radius:10px;background:rgba(255,255,255,0.03);cursor:pointer;border:1px solid rgba(255,255,255,0.04)}
+    .opt:hover{transform:translateY(-4px); background:linear-gradient(90deg,#ffffff10,#ffffff06); border-color: rgba(255,255,255,0.12)}
+    .opt.selected{ background:linear-gradient(90deg,#ffd27a,#ff7bb0); color:#111; border-color: rgba(0,0,0,0.06); transform:scale(1.02) }
+
+    .controls{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px}
+    .progress{height:10px;background:rgba(255,255,255,0.06);border-radius:8px;overflow:hidden;margin-top:12px}
+    .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd27a,#ff7bb0);transition:width .25s}
+
+    /* charts & summary */
+    .charts{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+    .chart-canvas{flex:1;min-width:240px;height:260px}
+
+    /* resources */
+    .media-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+    .media{background:var(--glass);padding:12px;border-radius:10px;display:flex;gap:12px;align-items:center}
+    .media img{width:80px;height:56px;object-fit:cover;border-radius:8px}
+
+    /* tips grid */
+    .tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:12px}
+    .tip{background:linear-gradient(180deg,#ffffff08,#ffffff04);padding:14px;border-radius:12px;color:#fff}
+
+    /* footer */
+    footer{margin-top:28px;text-align:center;padding:18px;color:rgba(255,255,255,0.85)}
+
+    /* floating SOS top-right and bottom */
+    #sosTop{
+      position:fixed; top:18px; right:18px; z-index:999; border-radius:10px; padding:10px 12px;
+      background:linear-gradient(90deg,#ff7b7b,#ff4b4b); color:#111; font-weight:800; border:none; box-shadow:0 8px 30px rgba(0,0,0,0.25)
+    }
+    #sosBottom{
+      position:fixed; bottom:18px; right:18px; z-index:999; border-radius:50%; width:64px;height:64px;
+      background:linear-gradient(90deg,#ff7b7b,#ff4b4b); color:#111; font-weight:900; font-size:18px; border:none; box-shadow:0 8px 30px rgba(0,0,0,0.25)
+    }
+
+    /* responsive */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr}
+      .hero-right{position:relative;top:0}
+    }
+
+    /* subtle focus */
+    .opt:focus{outline:2px dashed rgba(255,255,255,0.15);outline-offset:4px}
+  </style>
+</head>
+
+<body>
+  <button id="sosTop" aria-label="SOS" title="Emergency SOS" onclick="openSOSModal()">SOS</button>
+
+  <div class="wrap">
+    <!-- header -->
+    <header>
+      <div class="brand">
+        <div class="logo">🧠</div>
+        <div>
+          <div class="title">MindCare</div>
+          <div class="subtitle">Student mental health & wellbeing</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="btn btn-outline" onclick="scrollToSection('start')">Start Assessment</button>
+        <button class="btn btn-outline" onclick="scrollToSection('exercises')">Exercises</button>
+        <button class="btn btn-outline" onclick="scrollToSection('music')">Music</button>
+        <button class="btn btn-outline" onclick="scrollToSection('consult')">Consult</button>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-left card">
+        <h1 id="hero-title">Your mental health matters — small steps every day</h1>
+        <p>Quick self-assessment, guided exercises, calming music, daily tips, and easy access to professional help — built for students.</p>
+
+        <!-- Start form: name, age, gender -->
+        <div style="margin-top:16px">
+          <form id="startForm" onsubmit="handleStart(event)">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <div style="flex:1;min-width:140px">
+                <label for="name">Name</label>
+                <input id="name" type="text" placeholder="Your name" required />
+              </div>
+              <div style="width:110px">
+                <label for="age">Age</label>
+                <input id="age" type="number" min="10" max="120" placeholder="Age" required />
+              </div>
+              <div style="width:160px">
+                <label for="gender">Gender</label>
+                <select id="gender" required>
+                  <option value="">Select</option>
+                  <option>Female</option>
+                  <option>Male</option>
+                  <option>Non-binary</option>
+                  <option>Prefer not to say</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="hero-cta">
+              <button class="btn btn-primary" type="submit">Start Assessment</button>
+              <button type="button" class="btn btn-outline" onclick="fillDemoUser()">Autofill Demo</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- quick highlights -->
+        <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">
+          <div style="flex:1; min-width:180px" class="card">
+            <div style="font-weight:800">Download Report</div>
+            <div style="font-size:0.9rem;margin-top:6px" class="muted">Complete the assessment and save results to your device.</div>
+            <div style="margin-top:10px"><button class="btn btn-outline" onclick="downloadReport()">Download JSON</button></div>
+          </div>
+
+          <div style="flex:1; min-width:180px" class="card">
+            <div style="font-weight:800">Consult a Psychologist</div>
+            <div style="font-size:0.9rem;margin-top:6px" class="muted">Request an online consult — demo form below.</div>
+            <div style="margin-top:10px"><button class="btn btn-outline" onclick="scrollToSection('consult')">Request</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- right: live summary + chart -->
+      <aside class="hero-right">
+        <div class="card">
+          <h3>Live Summary</h3>
+          <div class="muted">Percent severity (Depression, Anxiety, Stress shown here)</div>
+          <div style="margin-top:12px">
+            <canvas id="mainChart" width="360" height="240" aria-label="Result chart"></canvas>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="downloadReport()">Save Report</button>
+            <button class="btn btn-outline" onclick="showLastResult()">Load Last Result</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h3>Immediate Help</h3>
+          <div style="margin-top:8px" class="muted">Quick helplines — call if you are in danger.</div>
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <button class="btn" style="background:#fff;color:#111" onclick="window.open('tel:988')">Call 988 (Emergency)</button>
+            <button class="btn btn-outline" onclick="openSOSModal()">See other helplines</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- features grid -->
+    <section>
+      <div class="features">
+        <div class="card">
+          <h3>🧘 Top Exercises</h3>
+          <p class="muted">Short, effective videos to calm and energize.</p>
+          <div class="media-grid" style="margin-top:10px">
+            <div class="media">
+              <img src="https://img.youtube.com/vi/ZToicYcHIOU/hqdefault.jpg" alt="5-min">
+              <div>
+                <div style="font-weight:700">5-Min Mindfulness</div>
+                <div style="font-size:0.9rem">Quick breathing & grounding</div>
+                <div style="margin-top:8px"><button class="btn btn-outline" onclick="openVideo('https://www.youtube.com/watch?v=ZToicYcHIOU')">Open</button></div>
+              </div>
+            </div>
+
+            <div class="media">
+              <img src="https://img.youtube.com/vi/inpok4MKVLM/hqdefault.jpg" alt="breathing">
+              <div>
+                <div style="font-weight:700">Guided Breathing</div>
+                <div style="font-size:0.9rem">2–5 minute breathwork</div>
+                <div style="margin-top:8px"><button class="btn btn-outline" onclick="openVideo('https://www.youtube.com/watch?v=inpok4MKVLM')">Open</button></div>
+              </div>
+            </div>
+
+            <div class="media">
+              <img src="https://img.youtube.com/vi/oBu-pQG6sTY/hqdefault.jpg" alt="yoga">
+              <div>
+                <div style="font-weight:700">Quick Yoga</div>
+                <div style="font-size:0.9rem">Stretch & mobilize</div>
+                <div style="margin-top:8px"><button class="btn btn-outline" onclick="openVideo('https://www.youtube.com/watch?v=oBu-pQG6sTY')">Open</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🎵 Calm Music & Lo-fi</h3>
+          <p class="muted">Lo-fi, calm focus tracks, and Bollywood chill mixes.</p>
+          <div style="margin-top:10px">
+            <div style="margin-bottom:8px;font-weight:700">Lo-fi / Chill</div>
+            <iframe src="https://www.youtube.com/embed/jfKfPfyJRdk" title="lofi" allow="autoplay; encrypted-media"></iframe>
+            <div style="margin-top:8px;font-weight:700">Calm Bollywood Mix</div>
+            <!-- user's provided link included (example) -->
+            <iframe src="https://www.youtube.com/embed/t8yVk0bm684" title="Bollywood Lo-fi" allow="autoplay; encrypted-media"></iframe>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>💡 Daily Tips & Plans</h3>
+          <p class="muted">Small daily habits that make a big difference.</p>
+          <div class="tips-grid">
+            <div class="tip">
+              <div style="font-weight:800">Daily Exercise Tip</div>
+              <div style="margin-top:8px;font-size:0.95rem">Do a 5-minute mobility routine after waking — neck rolls, shoulder circles, 1-minute deep breathing.</div>
+            </div>
+
+            <div class="tip">
+              <div style="font-weight:800">Simple Diet Plan</div>
+              <div style="margin-top:8px;font-size:0.95rem">Breakfast with protein + fruit, midday complex carbs + veggies, light dinner. Hydrate: 2–3L/day.</div>
+            </div>
+
+            <div class="tip">
+              <div style="font-weight:800">Skincare Basics</div>
+              <div style="margin-top:8px;font-size:0.95rem">Cleanse at night, moisturize AM/PM, SPF in the morning, drink water. Simple routine = consistent results.</div>
+            </div>
+
+            <div class="tip">
+              <div style="font-weight:800">Be Active & Happy</div>
+              <div style="margin-top:8px;font-size:0.95rem">Schedule 20–30 mins outdoors daily (walk, light jog). Connect with a friend weekly. Try a gratitude journal.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>📈 Progress & Journal</h3>
+          <p class="muted">Track mood and store short journals to see trends.</p>
+          <div style="margin-top:10px">
+            <label for="mood">Today's mood (1-5)</label>
+            <select id="mood" style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);color:#fff">
+              <option value="5">5 — Great</option>
+              <option value="4">4 — Good</option>
+              <option value="3">3 — Okay</option>
+              <option value="2">2 — Low</option>
+              <option value="1">1 — Very low</option>
+            </select>
+            <label for="journal">Short journal</label>
+            <textarea id="journal" placeholder="One sentence about how you feel..."></textarea>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" onclick="saveJournal()">Save Journal</button>
+              <button class="btn btn-outline" onclick="showJournalHistory()">History</button>
+            </div>
+            <div id="journalMsg" style="margin-top:8px;color:var(--success)"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Questionnaire large section -->
+    <section id="assessment" style="margin-top:22px;">
+      <div class="card">
+        <h3>Self-assessment</h3>
+        <div class="muted">Answer honestly — this is a screening tool, not a diagnosis.</div>
+
+        <div id="quizWrap" class="q-area">
+          <div id="preQuiz" style="margin-top:14px">
+            <div class="muted">User</div>
+            <div style="margin-top:8px;font-weight:700" id="userPreview">Not started</div>
+            <div style="margin-top:12px">
+              <button class="btn btn-primary" onclick="startAssessment()">Start Questionnaire</button>
+              <button class="btn btn-outline" onclick="fillDemoAnswers()">Autofill Demo Answers</button>
+            </div>
+          </div>
+
+          <div id="questionBlock" style="display:none;margin-top:14px">
+            <div class="question" id="qText">Question will appear here</div>
+            <div class="options" id="optionList" role="list"></div>
+
+            <div class="progress" aria-hidden="true"><i id="progFill" style="width:0%"></i></div>
+
+            <div class="controls">
+              <div class="small" id="qCount">0 / 24</div>
+              <div>
+                <button class="btn btn-outline" id="prevBtn" onclick="goPrev()" style="display:none">← Prev</button>
+                <button class="btn btn-primary" id="nextBtn" onclick="skipOrNext()">Next →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- results area appended here -->
+          <div id="resultArea" style="margin-top:16px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exercises / Music detailed sections -->
+    <section id="exercises" style="margin-top:22px;">
+      <div class="card">
+        <h3>Exercises — Play here</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px">
+          <div>
+            <div style="font-weight:800">5-minute Mindfulness</div>
+            <iframe src="https://www.youtube.com/embed/ZToicYcHIOU" title="5 min"></iframe>
+          </div>
+          <div>
+            <div style="font-weight:800">Guided Breathing</div>
+            <iframe src="https://www.youtube.com/embed/inpok4MKVLM" title="breath"></iframe>
+          </div>
+          <div>
+            <div style="font-weight:800">Quick Stretch</div>
+            <iframe src="https://www.youtube.com/embed/UBMk30rjy0o" title="stretch"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="music" style="margin-top:22px;">
+      <div class="card">
+        <h3>Music — Calm & Lo-fi</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px">
+          <div>
+            <div style="font-weight:800">Lo-fi Chill</div>
+            <iframe src="https://www.youtube.com/embed/jfKfPfyJRdk" title="lofi"></iframe>
+          </div>
+          <div>
+            <div style="font-weight:800">Calm Focus</div>
+            <iframe src="https://www.youtube.com/embed/2OEL4P1Rz04" title="calm"></iframe>
+          </div>
+          <div>
+            <div style="font-weight:800">Bollywood Lo-fi (user)</div>
+            <iframe src="https://www.youtube.com/embed/t8yVk0bm684" title="bollywood lofi"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Consult form -->
+    <section id="consult" style="margin-top:22px;">
+      <div class="card">
+        <h3>Consult a Psychologist</h3>
+        <div class="muted">We'll forward your request to partnered counselors (demo — connect backend later).</div>
+        <form id="consultForm" style="margin-top:12px" onsubmit="submitConsult(event)">
+          <label for="cname">Name</label>
+          <input id="cname" type="text" placeholder="Your name" required />
+          <label for="cemail">Email</label>
+          <input id="cemail" type="email" placeholder="you@example.com" required />
+          <label for="cwhen">Preferred time (optional)</label>
+          <input id="cwhen" placeholder="e.g., Weekdays 6–8 PM" />
+          <label for="cmsg">Brief concern</label>
+          <textarea id="cmsg" placeholder="Describe briefly..." required></textarea>
+          <div style="display:flex;gap:12px">
+            <button class="btn btn-primary" type="submit">Request Consult</button>
+            <button class="btn btn-outline" type="button" onclick="fillConsultDemo()">Autofill Demo</button>
+          </div>
+        </form>
+        <div id="consultMsg" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <footer>
+      © 2025 MindCare — Prototype. Not a substitute for professional diagnosis. If you're in immediate danger call local emergency services.
+    </footer>
+  </div>
+
+  <!-- SOS Modal -->
+  <div id="sosModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1500;align-items:center;justify-content:center">
+    <div style="max-width:520px;background:linear-gradient(180deg,#111827,#0b1220);padding:18px;border-radius:12px;color:#fff;margin:20px">
+      <h3>Emergency Options</h3>
+      <p class="muted">If you're in immediate danger, call your local emergency number first. Other helplines:</p>
+      <ul style="line-height:1.6;margin-top:8px">
+        <li>India — NIMHANS Helpline: <strong>080 4611 0007</strong></li>
+        <li>India — Student Helpline: <strong>1800-599-0019</strong></li>
+        <li>US — Suicide & Crisis Lifeline: <strong>988</strong></li>
+        <li>UK — Samaritans: <strong>116 123</strong></li>
+      </ul>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button class="btn btn-outline" onclick="closeSOSModal()">Close</button>
+        <button class="btn btn-primary" onclick="window.open('tel:988')">Call 988</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ===========================
+   QUESTIONS & STATE
+   =========================== */
+/* 24 questions mapped to categories */
+const QUESTIONS = [
+  // Depression (6)
+  {q:"In the past 2 weeks, how often have you felt little interest or pleasure in doing things?", cat:"Depression"},
+  {q:"How often have you felt down, depressed, or hopeless?", cat:"Depression"},
+  {q:"Do you find it difficult to concentrate on your studies?", cat:"Depression"},
+  {q:"Have you felt tired or had little energy?", cat:"Depression"},
+  {q:"Do you feel you have lost interest in hobbies or friends?", cat:"Depression"},
+  {q:"Do you feel hopeless about the future?", cat:"Depression"},
+
+  // Anxiety (5)
+  {q:"How often do you feel nervous, anxious, or on edge?", cat:"Anxiety"},
+  {q:"Do you experience sudden feelings of panic or fear?", cat:"Anxiety"},
+  {q:"Do you have physical symptoms like fast heartbeat or sweating during worry?", cat:"Anxiety"},
+  {q:"How often are you unable to control worrying once it starts?", cat:"Anxiety"},
+  {q:"Does worry interfere with your studies or sleep?", cat:"Anxiety"},
+
+  // Stress (5)
+  {q:"How often do you feel overwhelmed by academic responsibilities?", cat:"Stress"},
+  {q:"Do you get irritated or lose temper easily over small things?", cat:"Stress"},
+  {q:"Do you find it difficult to relax after a busy day?", cat:"Stress"},
+  {q:"Do you feel regularly pressured to meet expectations?", cat:"Stress"},
+  {q:"How often do you feel mentally exhausted at the end of the day?", cat:"Stress"},
+
+  // Sleep (4)
+  {q:"Do you have trouble falling asleep even when tired?", cat:"Sleep"},
+  {q:"How often do you wake up during the night or too early in the morning?", cat:"Sleep"},
+  {q:"Do you feel refreshed when you wake up?", cat:"SleepReverse"}, // reverse-scored
+  {q:"Do you nap frequently during the day because you are not rested?", cat:"Sleep"},
+
+  // Anger (3)
+  {q:"How often do you feel angry or easily annoyed?", cat:"Anger"},
+  {q:"Do you have urges to shout or break things when upset?", cat:"Anger"},
+  {q:"Do you find it difficult to control angry reactions?", cat:"Anger"}
+];
+
+/* Options mapping 0..3 */
+const OPTIONS = [
+  {text:"Not at all", val:0},
+  {text:"Several days", val:1},
+  {text:"More than half the days", val:2},
+  {text:"Nearly every day", val:3}
+];
+
+let currentIndex = 0;
+let answers = Array(QUESTIONS.length).fill(null);
+const categories = ["Depression","Anxiety","Stress","Sleep","Anger"];
+let categoryScores = { Depression:0, Anxiety:0, Stress:0, Sleep:0, Anger:0 };
+
+/* DOM refs */
+const qText = document.getElementById('qText');
+const optionList = document.getElementById('optionList');
+const progFill = document.getElementById('progFill');
+const qCount = document.getElementById('qCount');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const questionBlock = document.getElementById('questionBlock');
+const preQuiz = document.getElementById('preQuiz');
+const resultArea = document.getElementById('resultArea');
+const userPreview = document.getElementById('userPreview');
+
+/* Chart */
+const mainChartCtx = document.getElementById('mainChart').getContext('2d');
+let mainChart = new Chart(mainChartCtx, {
+  type:'bar',
+  data:{ labels: categories, datasets:[{ label:'% Severity', data:[0,0,0,0,0], backgroundColor:['#ffd27a','#ff7bb0','#7af0e3','#7ad0ff','#c2c2f0'] }] },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    scales:{ y:{ beginAtZero:true, max:100, ticks:{ color:'#fff' }}, x:{ ticks:{ color:'#fff' } } },
+    plugins:{ legend:{ display:false } }
+  }
+});
+
+/* Utility: scroll to section */
+function scrollToSection(id){
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+/* Start form handling */
+function handleStart(e){
+  e.preventDefault();
+  const name = document.getElementById('name').value.trim();
+  const age = document.getElementById('age').value.trim();
+  const gender = document.getElementById('gender').value;
+  if(!name || !age || !gender){
+    alert('Please fill name, age and gender to continue.');
+    return;
+  }
+  // show preview
+  userPreview.innerHTML = `${name} • ${age} yrs • ${gender}`;
+  scrollToSection('assessment');
+  // keep stored
+  localStorage.setItem('mindcare_user', JSON.stringify({ name, age, gender }));
+}
+
+/* Autofill demo user */
+function fillDemoUser(){
+  document.getElementById('name').value = "Alex Student";
+  document.getElementById('age').value = "21";
+  document.getElementById('gender').value = "Female";
+}
+
+/* Start Assessment: show questions */
+function startAssessment(){
+  // load user info
+  const u = localStorage.getItem('mindcare_user');
+  if(!u){
+    alert('Please enter name, age and gender in Start area first.');
+    scrollToSection('start');
+    return;
+  }
+  // reset
+  answers = Array(QUESTIONS.length).fill(null);
+  currentIndex = 0;
+  preQuiz.style.display = 'none';
+  questionBlock.style.display = 'block';
+  renderQuestion(0);
+}
+
+/* Render a question */
+function renderQuestion(index){
+  currentIndex = index;
+  const item = QUESTIONS[index];
+  qText.innerText = item.q;
+  optionList.innerHTML = '';
+  OPTIONS.forEach((opt, i)=>{
+    const d = document.createElement('div');
+    d.className = 'opt';
+    d.role = 'button';
+    d.tabIndex = 0;
+    d.innerText = opt.text;
+    if(answers[index] === opt.val) d.classList.add('selected');
+    d.addEventListener('click', ()=> selectOption(i));
+    d.addEventListener('keydown', (e)=> { if(e.key === 'Enter') selectOption(i); });
+    optionList.appendChild(d);
+  });
+
+  // progress
+  const pct = Math.round(((index)/QUESTIONS.length)*100);
+  progFill.style.width = pct + '%';
+  qCount.innerText = `${index+1} / ${QUESTIONS.length}`;
+  prevBtn.style.display = index > 0 ? 'inline-block' : 'none';
+  nextBtn.innerText = index === QUESTIONS.length - 1 ? 'Finish' : 'Next →';
+}
+
+/* select option */
+function selectOption(optIndex){
+  const val = OPTIONS[optIndex].val;
+  answers[currentIndex] = val;
+
+  // update UI
+  const nodes = [...optionList.children];
+  nodes.forEach((n, idx) => n.classList.toggle('selected', idx === optIndex));
+
+  // auto-advance a bit for smoothness
+  setTimeout(()=> {
+    if(currentIndex < QUESTIONS.length - 1) { renderQuestion(currentIndex + 1); }
+    else { computeAndShowResults(); }
+  }, 260);
+}
+
+/* prev/next */
+function goPrev(){ if(currentIndex>0) renderQuestion(currentIndex - 1); }
+function skipOrNext(){
+  if(answers[currentIndex] === null) answers[currentIndex] = 0; // treat skip as 'Not at all'
+  if(currentIndex < QUESTIONS.length - 1) renderQuestion(currentIndex + 1);
+  else computeAndShowResults();
+}
+
+/* fill demo answers */
+function fillDemoAnswers(){
+  for(let i=0;i<QUESTIONS.length;i++){
+    answers[i] = Math.floor(Math.random()*4);
+  }
+  computeAndShowResults();
+}
+
+/* Compute and show results */
+function computeAndShowResults(){
+  // reset
+  categoryScores = { Depression:0, Anxiety:0, Stress:0, Sleep:0, Anger:0 };
+
+  // aggregate; handle SleepReverse
+  for(let i=0;i<QUESTIONS.length;i++){
+    const q = QUESTIONS[i];
+    let val = answers[i];
+    if (val === null || val === undefined) val = 0;
+    if(q.cat === "SleepReverse"){
+      // reverse-scored -> higher "feeling refreshed" => lower problem
+      val = 3 - val;
+      categoryScores["Sleep"] = (categoryScores["Sleep"] || 0) + val;
+    } else {
+      categoryScores[q.cat] = (categoryScores[q.cat] || 0) + val;
+    }
+  }
+
+  // compute maximums
+  const catCounts = QUESTIONS.reduce((acc,q)=>{
+    let key = q.cat === "SleepReverse" ? "Sleep" : q.cat;
+    acc[key] = (acc[key]||0) + 1;
+    return acc;
+  }, {});
+  const catMax = {};
+  for(const c of Object.keys(catCounts)) catMax[c] = catCounts[c] * 3;
+
+  // percentages
+  const percentages = {};
+  for(const c of categories){
+    const s = categoryScores[c] || 0;
+    const max = catMax[c] || 1;
+    percentages[c] = Math.round((s / max) * 100);
+  }
+
+  // update charts
+  updateMainChart(percentages);
+
+  // overall
+  const overall = Math.round((percentages.Depression + percentages.Anxiety + percentages.Stress) / 3);
+
+  // build result HTML
+  const recs = categories.map(c => {
+    const p = percentages[c];
+    let level = "";
+    if (p <= 25) level = "Minimal";
+    else if (p <= 50) level = "Mild";
+    else if (p <= 75) level = "Moderate";
+    else level = "Severe";
+    return `<div style="margin-bottom:6px"><strong>${c}:</strong> ${p}% — <em>${level}</em></div>`;
+  }).join('');
+
+  const alertHtml = overall >= 76 ? `<div style="margin-top:12px;padding:10px;border-radius:8px;background:#ffecec;color:#8b0000;font-weight:800">High severity overall (${overall}%). Please contact a professional and use the consult form below.</div>` : '';
+
+  resultArea.innerHTML = `
+    <div style="margin-top:14px;padding:12px;border-radius:10px;background:linear-gradient(90deg,#ffffff10,#ffffff05)">
+      <div style="font-weight:800;font-size:1.05rem">Assessment Summary — Overall ${overall}%</div>
+      <div style="margin-top:8px;line-height:1.4">${recs}</div>
+      ${alertHtml}
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-primary" onclick="downloadReport()">Download Report</button>
+        <button class="btn btn-outline" onclick="saveLastResult()">Save Result Locally</button>
+        <button class="btn btn-outline" onclick="scrollToSection('consult')">Consult Now</button>
+      </div>
+    </div>
+  `;
+
+  // persist last run to in-memory and localStorage
+  const saved = {
+    timestamp: new Date().toISOString(),
+    user: JSON.parse(localStorage.getItem('mindcare_user') || null),
+    answers, categoryScores, percentages, overall
+  };
+  localStorage.setItem('mindcare_last_result', JSON.stringify(saved));
+}
+
+/* Update main chart + small bar */
+function updateMainChart(percentages){
+  // update main chart dataset
+  const dataArr = categories.map(c => percentages[c] || 0);
+  mainChart.data.datasets[0].data = dataArr;
+  mainChart.update();
+}
+
+/* Save last result (already saved when compute) */
+function saveLastResult(){
+  const last = localStorage.getItem('mindcare_last_result');
+  if(!last) return alert('No result to save yet. Complete the assessment first.');
+  alert('Result saved in your browser. Use Download to export file.');
+}
+
+/* Download JSON report */
+function downloadReport(){
+  const last = localStorage.getItem('mindcare_last_result');
+  if(!last){ alert('No result found — complete the assessment first (or use Autofill Demo).'); return; }
+  const blob = new Blob([last], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mindcare-assessment.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(a.href);
+}
+
+/* load last result to chart */
+function showLastResult(){
+  const last = localStorage.getItem('mindcare_last_result');
+  if(!last){ alert('No saved result in browser. Complete an assessment first.'); return; }
+  const parsed = JSON.parse(last);
+  const pct = parsed.percentages || parsed.percentages; // support older keys
+  if(!pct){
+    // reconstruct percentages if only categoryScores present
+    if(parsed.categoryScores){
+      const catCounts = QUESTIONS.reduce((acc,q)=>{
+        let key = q.cat === "SleepReverse" ? "Sleep" : q.cat;
+        acc[key] = (acc[key]||0) + 1;
+        return acc;
+      }, {});
+      const catMax = {}; for(const c of Object.keys(catCounts)) catMax[c] = catCounts[c] * 3;
+      const reconstructed = {};
+      for(const c of categories){
+        reconstructed[c] = Math.round((parsed.categoryScores[c] / catMax[c]) * 100);
+      }
+      updateMainChart(reconstructed);
+    }
+  } else updateMainChart(pct);
+  alert('Loaded your last saved result onto the chart.');
+}
+
+/* Save journal */
+function saveJournal(){
+  const mood = document.getElementById('mood').value;
+  const text = document.getElementById('journal').value.trim();
+  const entries = JSON.parse(localStorage.getItem('mindcare_journal') || '[]');
+  entries.unshift({ timestamp: new Date().toISOString(), mood, text });
+  localStorage.setItem('mindcare_journal', JSON.stringify(entries.slice(0,200)));
+  document.getElementById('journalMsg').innerText = 'Saved ✓';
+  setTimeout(()=> document.getElementById('journalMsg').innerText = '', 2500);
+  document.getElementById('journal').value = '';
+}
+
+/* Show journal history */
+function showJournalHistory(){
+  const entries = JSON.parse(localStorage.getItem('mindcare_journal') || '[]');
+  if(!entries.length) return alert('No journal entries yet.');
+  let html = 'Recent entries:\n\n';
+  entries.slice(0,10).forEach(e => {
+    html += `${new Date(e.timestamp).toLocaleString()} — Mood ${e.mood}\n${e.text}\n\n`;
+  });
+  alert(html);
+}
+
+/* Consult form */
+function fillConsultDemo(){
+  document.getElementById('cname').value = 'Alex Student';
+  document.getElementById('cemail').value = 'alex@example.com';
+  document.getElementById('cwhen').value = 'Weekdays 6–8 PM';
+  document.getElementById('cmsg').value = 'I have been feeling anxious about exams and sleep is poor.';
+}
+
+function submitConsult(e){
+  e && e.preventDefault();
+  const name = document.getElementById('cname').value.trim();
+  const email = document.getElementById('cemail').value.trim();
+  const when = document.getElementById('cwhen').value.trim();
+  const msg = document.getElementById('cmsg').value.trim();
+  if(!name || !email || !msg) { alert('Please fill name, email and a short message.'); return; }
+  const req = { name, email, when, msg, timestamp: new Date().toISOString(), user: JSON.parse(localStorage.getItem('mindcare_user') || 'null') };
+  // In real app: POST to backend. Here we save to localStorage demo queue
+  const queue = JSON.parse(localStorage.getItem('mindcare_consults') || '[]');
+  queue.unshift(req);
+  localStorage.setItem('mindcare_consults', JSON.stringify(queue.slice(0,100)));
+  document.getElementById('consultMsg').innerText = 'Thanks — your request was recorded (demo). We will email you.';
+  document.getElementById('consultForm').reset();
+}
+
+/* Open single video in new tab */
+function openVideo(url){ window.open(url, '_blank'); }
+
+/* SOS modal */
+function openSOSModal(){ document.getElementById('sosModal').style.display='flex'; }
+function closeSOSModal(){ document.getElementById('sosModal').style.display='none'; }
+
+/* Small helper: keyboard S to start */
+document.addEventListener('keydown', (e)=>{
+  if(e.key.toLowerCase() === 's') {
+    startAssessment();
+    scrollToSection('assessment');
+  }
+});
+
+/* Accessibility: trap focus not needed in demo */
+
+</script>
+</body>
+</html>
